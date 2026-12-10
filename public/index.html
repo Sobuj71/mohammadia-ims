@@ -308,12 +308,12 @@ function netState(ok,msg){ONLINE=ok;const b=document.getElementById('net');if(b)
 function buildData(cid,res){const d={};RCOLLS.forEach(k=>d[k]=[]);const snap={rec:{},kv:{}};RCOLLS.forEach(k=>snap.rec[k]={});
  res.records.forEach(r=>{(d[r.coll]=d[r.coll]||[]).push(r.data);(snap.rec[r.coll]=snap.rec[r.coll]||{})[r.rid]={s:JSON.stringify(r.data),u:r.updated}});
  Object.keys(d).forEach(k=>{if(d[k].length&&d[k][0].id!=null)d[k].sort((a,b)=>(+a.id||0)-(+b.id||0))});
- res.kv.forEach(r=>{d[r.k]=r.data;snap.kv[r.k]=JSON.stringify(r.data)});SNAP[cid]=snap;LAST[cid]=res.ts;return fixD(d)}
+ res.kv.forEach(r=>{d[r.k]=r.data;snap.kv[r.k]=JSON.stringify(r.data)});SNAP[cid]=snap;LAST[cid]=res.ts;if(res.maxIds)MAXID[cid]=res.maxIds;return fixD(d)}
 async function loadConcernData(cid){const res=await API('/data?cid='+cid);const c=concernOf(cid);c.data=buildData(cid,res);if(!c.data.company||!c.data.company.name)c.data.company={name:c.name,address:'',mobile:''};return c.data}
 function diffOf(cid,d){const snap=SNAP[cid]||(SNAP[cid]={rec:{},kv:{}});const up=[],del=[],kv={};
  RCOLLS.forEach(k=>{const rows=d[k]||[],seen=new Set(),sm=snap.rec[k]||(snap.rec[k]={});rows.forEach(x=>{if(!x||typeof x!='object')return;const id=rkey(x);seen.add(id);const st=JSON.stringify(x),p=sm[id];if(!p||p.s!==st)up.push({coll:k,rid:id,data:x,base:p?p.u:0,s:st})});
   Object.keys(sm).forEach(id=>{if(!seen.has(id))del.push({coll:k,rid:id,base:sm[id].u})})});
- Object.keys(d).forEach(k=>{if(RCOLLS.includes(k))return;const st=JSON.stringify(d[k]);if(snap.kv[k]!==st)kv[k]=d[k]});return{up,del,kv}}
+ if(!(me&&me.role=='SR'))Object.keys(d).forEach(k=>{if(RCOLLS.includes(k))return;const st=JSON.stringify(d[k]);if(snap.kv[k]!==st)kv[k]=d[k]});return{up,del,kv}}
 async function syncConcern(cid,force){const c=concernOf(cid);if(!c||!c.data)return;const {up,del,kv}=diffOf(cid,c.data);if(!up.length&&!del.length&&!Object.keys(kv).length)return;
  const res=await API('/sync',{cid,up:up.map(({s,...r})=>r),del,kv,force:!!force});const snap=SNAP[cid];
  up.forEach(r=>(snap.rec[r.coll]=snap.rec[r.coll]||{})[r.rid]={s:r.s,u:res.ts});del.forEach(r=>delete snap.rec[r.coll][r.rid]);Object.keys(kv).forEach(k=>snap.kv[k]=JSON.stringify(kv[k]))}
@@ -327,10 +327,10 @@ async function saveRun(){SAVING=true;
  finally{SAVING=false}}
 const save=()=>{saveNow()};
 async function pollChanges(){if(!me||!me.cid||SAVING)return;const c=concernOf(me.cid);if(!c||!c.data)return;const {up,del,kv}=diffOf(me.cid,c.data);if(up.length||del.length||Object.keys(kv).length){saveNow();return}
- try{const res=await API('/changes?cid='+me.cid+'&since='+(LAST[me.cid]||0));netState(true);if(!res.records.length&&!res.deleted.length&&!res.kv.length){LAST[me.cid]=res.ts;return}
+ try{const res=await API('/changes?cid='+me.cid+'&since='+(LAST[me.cid]||0));netState(true);if(res.maxIds)MAXID[me.cid]=res.maxIds;if(!res.records.length&&!res.deleted.length&&!res.kv.length){LAST[me.cid]=res.ts;return}
   const snap=SNAP[me.cid],d=c.data;res.records.forEach(r=>{const arr=d[r.coll]=d[r.coll]||[];const i=arr.findIndex(x=>rkey(x)==r.rid);if(i>=0)arr[i]=r.data;else arr.push(r.data);(snap.rec[r.coll]=snap.rec[r.coll]||{})[r.rid]={s:JSON.stringify(r.data),u:r.updated}});
   res.deleted.forEach(r=>{if(d[r.coll])d[r.coll]=d[r.coll].filter(x=>rkey(x)!=r.rid);if(snap.rec[r.coll])delete snap.rec[r.coll][r.rid]});
-  res.kv.forEach(r=>{d[r.k]=r.data;snap.kv[r.k]=JSON.stringify(r.data)});LAST[me.cid]=res.ts;
+  res.kv.forEach(r=>{d[r.k]=r.data;snap.kv[r.k]=JSON.stringify(r.data)});LAST[me.cid]=res.ts;if(res.maxIds)MAXID[me.cid]=res.maxIds;
   const busy=draft||document.querySelector('#dlg.on')||(document.activeElement&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName));if(!busy)rerender()}catch(e){if(e.message!='auth')netState(false)}}
 setInterval(pollChanges,15000);
 async function setConcernAsync(id){const c=concernOf(id)||ST.concerns[0];if(!c)return;if(!c.data)await loadConcernData(c.id);D=c.data;me.cid=c.id;const b=document.querySelector('nav.side .brand');if(b)b.innerHTML=esc(D.company.name);draft=null;editId=null}
@@ -344,7 +344,7 @@ function forceLogout(msg){const sp=document.getElementById('splash');if(sp)sp.st
 
 /* ---------- helpers ---------- */
 let me=null,view='dashboard',draft=null;
-const nid=a=>a.reduce((m,x)=>Math.max(m,x.id),0)+1;
+const MAXID={};const nid=a=>{let m=a.reduce((m,x)=>Math.max(m,+x.id||0),0);const mx=me&&MAXID[me.cid];if(mx)for(const k in mx)if(D[k]===a)m=Math.max(m,+mx[k]||0);return m+1};
 const by=(arr,id)=>D[arr].find(x=>x.id==id)||{name:'—'};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2000)};
 const opts=(a,f,sel,blank)=>(blank?`<option value="">${blank}</option>`:'')+a.map(x=>`<option value="${x.id}"${x.id==sel?' selected':''}>${esc(f?f(x):x.name)}</option>`).join('');
@@ -720,7 +720,7 @@ smsinbox(){const st=F.ss||'';const R=D.sms.filter(x=>inRange(x.date)&&(!st||x.st
 'r-srcoll'(){const R=D.collections.filter(x=>inRange(x.date)&&x.type=='Customer Cash Collection');return collRep(`SR Wise Cash Collection report for the date of : ${d8(F.f)} to ${d8(F.t)}`,R,x=>{const c=by('customers',x.customerId);return c.code+', '+c.name},x=>{const c=by('customers',x.customerId);return (c.phone||'')+' & '+(c.address||'')},1)},
 'r-custsale'(){const cs=myCust(),id=+(F.c||cs[0]?.id),c=by('customers',id),S=D.sales.filter(s=>s.customerId==id&&inRange(s.date));let body='',GT=[0,0,0,0,0];
  S.forEach(s=>{const g={};s.lines.forEach(l=>{const k=l.pid+'|'+l.rate;(g[k]=g[k]||{pid:l.pid,r:+l.rate-(+l.disAmt||0)-(+l.ppOffer||0),q:0}).q++});const R=Object.values(g);
-  body+=R.map((x,i)=>`<tr>${i==0?`<td rowspan="${R.length}">${esc(s.invoice)}</td><td rowspan="${R.length}">${d8(s.date)}</td><td rowspan="${R.length}" class="r">${n2(sGross(s))}</td><td rowspan="${R.length}" class="r">${n2(sTotDis(s))}</td><td rowspan="${R.length}" class="r">${n2(sNet(s))}</td><td rowspan="${R.length}" class="r">${n2(s.pay)}</td><td rowspan="${R.length}" class="r">${n2(sNet(s)-s.pay)}</td>`:''}<td>${esc(by('products',x.pid).name)}</td><td class="c">${x.q}</td><td class="r">${n2(x.r)}</td><td class="r">${n2(x.q*x.r)}</td></tr>`).join('')+`<tr><td colspan="7"></td><td class="r"><b>Sub Total :</b></td><td class="c"><b>${R.reduce((a,x)=>a+x.q,0)}</b></td><td class="r"><b>${n2(R.reduce((a,x)=>a+x.r,0))}</b></td><td class="r"><b>${n2(R.reduce((a,x)=>a+x.q*x.r,0))}</b></td></tr>`});
+  body+=R.map((x,i)=>`<tr>${i==0?`<td rowspan="${R.length}">${esc(s.invoice)}</td><td rowspan="${R.length}">${d8(s.date)}</td><td rowspan="${R.length}" class="r">${n2(sGross(s))}</td><td rowspan="${R.length}" class="r">${n2(sTotDis(s))}</td><td rowspan="${R.length}" class="r">${n2(sNet(s))}</td><td rowspan="${R.length}" class="r">${n2(s.pay)}</td><td rowspan="${R.length}" class="r">${n2(sNet(s)-s.pay)}</td>`:''}<td>${esc(by('products',x.pid).name)}</td><td class="c">${x.q}</td><td class="r">${n2(x.r)}</td><td class="r">${n2(x.q*x.r)}</td></tr>`).join('')+`<tr><td colspan="7"></td><td class="r"><b>Sub Total :</b></td><td class="c"><b>${R.reduce((a,x)=>a+x.q,0)}</b></td><td></td><td class="r"><b>${n2(R.reduce((a,x)=>a+x.q*x.r,0))}</b></td></tr>`});
  return `<div class="pane" style="padding:10px 16px"><form class="bar" data-a="filter"><div style="width:240px"><label>Customer</label><select name="c">${opts(cs,x=>x.code+' — '+x.name,id)}</select></div><div><label>From</label><input type="date" name="f" value="${F.f}"></div><div><label>To</label><input type="date" name="t" value="${F.t}"></div><button class="btn">Preview</button></form></div>`+rep(`Sales report for the date of : ${d8(F.f)} to ${d8(F.t)}`,`<table class="kv" style="border:1px dashed #000;margin-bottom:8px"><tr><td>Customer Name</td><td>: ${esc(c.name)}</td><td>Contact No.</td><td>: ${esc(c.phone)}</td></tr><tr><td>Customer Code</td><td>: ${esc(c.code)}</td><td>Company Name</td><td>:</td></tr><tr><td>Address</td><td>: ${esc(c.address)}</td><td>Total Due</td><td>: ${n2(custDue(id))}</td></tr></table>
  <table class="grid"><thead><tr><th>Invoice No</th><th>Sales Date</th><th>Grand Total</th><th>Total Dis</th><th>Net Total</th><th>Rec. Amt</th><th>Curr. Due</th><th>Product Name</th><th>Qty</th><th>U. Price</th><th>Unit Total</th></tr></thead><tbody>${body}</tbody></table>`).replace('<span class="sib">','<span class="sib" style="border:0">')},
 'r-custcoll'(){const R=mine(D.collections).filter(x=>inRange(x.date));const types=[...new Set(R.map(x=>by('customers',x.customerId).type))];let body='',G=[0,0];
@@ -787,7 +787,7 @@ function showMR(id){const x=D.collections.find(c=>c.id==id),c=by('customers',x.c
  <table class="kv mr"><tr><td>Receipt No</td><td colspan="5">: ${esc(x.receipt)}</td></tr><tr><td>Pay Date</td><td>: <u>${d8(x.date)}</u></td><td>Sale Date :</td><td colspan="3"><u>${ls?d8(ls.date):''}</u></td></tr>
  <tr><td>Customer</td><td colspan="5">: ${esc(c.name)}${c.address?', '+esc(c.address):''}</td></tr><tr><td>Contact No.</td><td colspan="5">: ${esc(c.phone)}</td></tr><tr><td>Address</td><td colspan="5">: ${esc(c.address)}</td></tr>
  <tr><td>Rec. TK</td><td>: <span class="db">${n2(x.amount).replace('.00','')}</span></td><td>Adjustment</td><td>: <span class="db">${n2(x.adjust)}</span></td><td>Remaining Due</td><td>: <span class="db">${n2(due)}</span></td></tr>
- <tr><td>In Word</td><td colspan="5">: In word , ${inWords(x.amount)}  Taka Only.</td></tr></table>
+ <tr><td>In Word</td><td colspan="5">: ${inWords(x.amount)}  Taka Only.</td></tr></table>
  <div style="display:flex;justify-content:space-between;margin-top:60px;font-size:11px"><span style="border-top:1px solid #000;padding-top:2px">Customer Signature</span><span style="border-top:1px solid #000;padding-top:2px">Authorized Signature</span></div></div>
  <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
 function collRep(title,R,name,det,emp){let body='',G=[0,0];const key=emp?(x=>{const e=D.employees.find(e=>e.user==x.by);return e?e.name:x.by}):det;
@@ -804,7 +804,7 @@ function bsCalc(day){const cash=cashRows().filter(x=>x.d<=day).reduce((a,x)=>a+x
  return{cash,bank,ar,stock,fixed,cur,ap,loan,capital}}
 function txPage(t,a,fields,note,list){return `<div class="pane"><h3>${t}</h3><form class="frm" data-a="${a}"><div><label>Date</label><input type="date" name="date" value="${today()}"></div>${fields}<button class="btn">Save</button></form>${note?`<p class="note">${note}</p>`:''}</div><div class="pane"><h3>Existing</h3>${list}</div>`}
 function grp(t,rows,key,kl,vals,dated){const m={};rows.forEach(r=>{const k=key(r);m[k]=m[k]||{k,v:vals.map(()=>0)};vals.forEach((v,i)=>m[k].v[i]+= +v[1](r)||0)});const R=Object.values(m).sort((a,b)=>String(b.k).localeCompare(String(a.k)));
- return rep(t,table([[kl,r=>esc(r.k)],...vals.map((v,i)=>[v[0],r=>v[2]?tk(r.v[i]):r.v[i],'n'])],R,0,['মোট',...vals.map((v,i)=>{const s=R.reduce((a,r)=>a+r.v[i],0);return v[2]?tk(s):s})]),dated)}
+ return rep(t,table([[kl,r=>esc(r.k)],...vals.map((v,i)=>[v[0],r=>v[2]?n2(r.v[i]):r.v[i],'n'])],R,0,['Total :',...vals.map((v,i)=>{const s=R.reduce((a,r)=>a+r.v[i],0);return v[2]?n2(s):s})]),dated)}
 function ach(t){let q=0,a=0;D.sales.filter(s=>s.srId==t.srId&&s.date.slice(0,7)==t.month).forEach(s=>s.lines.forEach(l=>{if(by('products',l.pid).categoryId==t.categoryId){q++;a+= +l.rate}}));return{q,a}}
 function cashRows(){const rows=[];const P=(d,t,i,o)=>rows.push({d,t,i,o});
  if(D.opening)P(D.opening.date,'Opening cash / owner investment',+D.opening.cash,0);
@@ -1000,7 +1000,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.polbl){const p=D.purchases.find(x=>x.id==d.polbl);showLabel(p.lines.flatMap(l=>l.imeis))}
  else if('preview' in d){if(!draft.lines.length){toast('প্রোডাক্ট যোগ করুন');return}showInv(0,false,buildSale(0))}
  else if('saveso' in d){if(!draft.lines.length){toast('প্রোডাক্ট যোগ করুন');return}const c=by('customers',draft.customerId);const eid=draft.editId,old=eid&&D.sales.find(x=>x.id==eid);const id=eid||nid(D.sales);const s=buildSale(id);if(old){s.invoice=old.invoice;s.by=old.by;s.at=old.at;s.srId=old.srId}
-  const nd=custDue(c.id)+sNet(s)-s.pay;if(c.dueLimit&&nd>c.dueLimit&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Due limit পার হবে — তবুও সেভ?';b.classList.add('rd');return}
+  const nd=custDue(c.id)+sNet(s)-s.pay;if(c.dueLimit&&nd>c.dueLimit&&me.role=='SR'){toast('Due limit ('+tk(c.dueLimit)+') পার হয়ে যাচ্ছে — Pay Amount বাড়ান বা Manager-কে বলুন');return}if(c.dueLimit&&nd>c.dueLimit&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Due limit পার হবে — তবুও সেভ?';b.classList.add('rd');return}
   if(old){old.lines.forEach(l=>{const it=imeiOf(l.imei);if(it&&it.soId==eid)it.soId=0});D.sales[D.sales.indexOf(old)]=s}
   s.lines.forEach(l=>{const it=imeiOf(l.imei);it.soId=id;if(it.st=='visit')it.st=''});if(!old)D.sales.push(s);draft=null;save();location.hash='sales';toast('বিক্রি সেভ হয়েছে');saveNow().then(()=>{if(D.sales.some(x=>x.id==id))showInv(id)})}
  else if(d.inv)showInv(+d.inv,!!d.noimei)
@@ -1081,7 +1081,7 @@ function showSaleMR(id,pos){const s=D.sales.find(x=>x.id==id),c=by('customers',s
  <table class="kv mr"><tr><td>Receipt No</td><td colspan="5">: ${esc(s.invoice)}</td></tr><tr><td>Pay Date</td><td>: <u>${d8(s.date)}</u></td><td>Sale Date :</td><td colspan="3"><u>${d8(s.date)}</u></td></tr>
  <tr><td>Customer</td><td colspan="5">: ${esc(c.name)}${c.address?', '+esc(c.address):''}</td></tr><tr><td>Contact No.</td><td colspan="5">: ${esc(c.phone)}</td></tr><tr><td>Address</td><td colspan="5">: ${esc(c.address)}</td></tr>
  <tr><td>Rec. TK</td><td>: <span class="db">${n2(s.pay)}</span></td><td>Adjustment</td><td>: <span class="db">${n2(s.adj||0)}</span></td><td>Remaining Due</td><td>: <span class="db">${(tot-s.pay).toFixed(2)}</span></td></tr>
- <tr><td>In Word</td><td colspan="5">: In word , ${inWords(s.pay)} Taka Only.</td></tr></table></div><div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`}
+ <tr><td>In Word</td><td colspan="5">: ${inWords(s.pay)} Taka Only.</td></tr></table></div><div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`}
  $('#dlg').classList.add('on');pdfify()}
 function bars(code){let x=0,o='';for(const ch of String(code)){const v=ch.charCodeAt(0);for(let b=0;b<7;b++){const w=((v>>b)&1)?2:1;if(b%2==0)o+=`<rect x="${x}" y="0" width="${w}" height="30"/>`;x+=w}}return `<svg viewBox="0 0 ${x} 30" style="width:150px;height:30px" preserveAspectRatio="none">${o}</svg>`}
 function showLabel(imeis){const co=D.company;$('#dbox').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${imeis.map(im=>{const it=imeiOf(im),p=by('products',it.pid);return `<div class="pdf" style="width:200px;padding:6px;text-align:center"><b style="font-size:12px">${esc(co.name)}</b><div style="font-size:9px">${esc(by('categories',p.categoryId).name)}, ${esc(p.name)}</div><svg class="bc" data-v="${esc(im)}" style="width:160px;height:34px"></svg><div><b>${esc(im)}</b></div></div>`}).join('')}</div>

@@ -7,3 +7,4 @@
 - Pushing to `main` deploys automatically once Cloudflare Workers Builds is connected. Test locally with `npx wrangler dev --local` before pushing.
 - `tools/to_server.py` was the one-time converter from the browser demo; edit `public/index.html` directly from now on.
 - `NOTES.md` = numbered problem list from the old site; new problems continue the numbering.
+- SR data is filtered on the server (`filterForSR` in `src/worker.js`): an SR gets only shared lists (products, IMEIs, …) and their own customers' rows, plus `maxIds` so new ids don't collide with rows they can't see (`MAXID` + `nid` in the app). SR writes are checked row by row in `checkSRWrite`.

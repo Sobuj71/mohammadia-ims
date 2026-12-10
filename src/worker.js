@@ -65,6 +65,70 @@ async function loadConcern(env, cid, since = 0) {
   };
 }
 
+// ---- SR: send only what an SR needs, and only their own customers' records ----
+// shared lists the SR app needs to sell (no purchases, expenses, suppliers, accounts)
+const SR_SHARED = new Set(['companies', 'categories', 'colors', 'godowns', 'products', 'imeis', 'offers', 'employees', 'banks', 'commissions']);
+// lists that hold rows per customer or per SR; only the SR's own rows are sent
+const SR_OWN = new Set(['customers', 'sales', 'collections', 'returns', 'replacements', 'visits', 'visitreturns', 'targets']);
+const SR_KV = new Set(['company']);
+// lists where new ids are made by the SR app: it needs the highest id even of rows it cannot see
+const SR_NEWID = ['customers', 'sales', 'collections', 'sms'];
+
+async function srContext(env, cid, me) {
+  const emps = (await env.DB.prepare("SELECT data FROM records WHERE cid=? AND coll='employees'").bind(cid).all()).results.map(r => JSON.parse(r.data));
+  const emp = emps.find(e => e.user === me.u);
+  const srId = emp ? emp.id : -1;
+  const custs = (await env.DB.prepare("SELECT data FROM records WHERE cid=? AND coll='customers'").bind(cid).all()).results.map(r => JSON.parse(r.data));
+  const myCust = new Set(custs.filter(c => c.srId == srId).map(c => String(c.id)));
+  return { srId, myCust };
+}
+function srCanSee(ctx, me, coll, d) {
+  if (SR_SHARED.has(coll)) return true;
+  if (!SR_OWN.has(coll)) return false;
+  if (coll === 'customers') return d.srId == ctx.srId;
+  if (coll === 'visits' || coll === 'visitreturns' || coll === 'targets') return d.srId == ctx.srId;
+  if (d.customerId != null) return ctx.myCust.has(String(d.customerId)) || (coll === 'collections' && d.by === me.u);
+  return d.srId == ctx.srId;
+}
+async function srMaxIds(env, cid) {
+  const rows = (await env.DB.prepare(`SELECT coll, MAX(CAST(rid AS INTEGER)) m FROM records WHERE cid=? AND coll IN (${SR_NEWID.map(() => '?').join(',')}) GROUP BY coll`).bind(cid, ...SR_NEWID).all()).results;
+  return Object.fromEntries(rows.map(r => [r.coll, r.m || 0]));
+}
+async function filterForSR(env, cid, me, out) {
+  const ctx = await srContext(env, cid, me);
+  out.records = out.records.filter(r => srCanSee(ctx, me, r.coll, r.data));
+  out.kv = out.kv.filter(r => SR_KV.has(r.k));
+  out.deleted = out.deleted.filter(r => SR_SHARED.has(r.coll) || SR_OWN.has(r.coll));
+  out.maxIds = await srMaxIds(env, cid);
+  return out;
+}
+// what an SR may write: new sales and collections for their own customers, their own customers
+// (without Opening Due, Due Limit or SR), IMEI rows marked sold, and SMS. Nothing can be edited or deleted.
+async function checkSRWrite(env, cid, me, up) {
+  const ctx = await srContext(env, cid, me);
+  for (const r of up) {
+    const cur = await env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(cid, String(r.coll), String(r.rid)).first();
+    const old = cur ? JSON.parse(cur.data) : null, d = r.data || {};
+    if (r.coll === 'sales' || r.coll === 'collections') {
+      if (old) return 'SR আগের বিক্রি বা আদায় বদলাতে পারে না';
+      if (!ctx.myCust.has(String(d.customerId))) return 'শুধু নিজের কাস্টমারের বিক্রি বা আদায় লেখা যায়';
+    } else if (r.coll === 'customers') {
+      if (d.srId != ctx.srId) return 'কাস্টমার নিজের নামে রাখতে হবে';
+      if (old) {
+        if (old.srId != ctx.srId) return 'অন্য SR-এর কাস্টমার বদলানো যায় না';
+        if ((+old.openingDue || 0) !== (+d.openingDue || 0) || (+old.dueLimit || 0) !== (+d.dueLimit || 0)) return 'Opening Due বা Due Limit শুধু Admin/Manager বদলাতে পারে';
+      } else if ((+d.openingDue || 0) || (+d.dueLimit || 0)) return 'Opening Due বা Due Limit শুধু Admin/Manager দিতে পারে';
+    } else if (r.coll === 'imeis') {
+      if (!old) return 'SR নতুন IMEI যোগ করতে পারে না';
+      const strip = x => { const { soId, st, ...rest } = x; return JSON.stringify(rest); };
+      if (strip(old) !== strip(d)) return 'SR IMEI-এর দাম বা তথ্য বদলাতে পারে না';
+      if (old.soId && old.soId != d.soId) return 'বিক্রি হওয়া IMEI বদলানো যায় না';
+      if (d.soId && !(await env.DB.prepare("SELECT 1 FROM records WHERE cid=? AND coll='sales' AND rid=?").bind(cid, String(d.soId)).first()) && !up.some(x => x.coll === 'sales' && String(x.rid) === String(d.soId))) return 'IMEI শুধু নিজের নতুন বিক্রিতে লাগানো যায়';
+    } else if (!SR_COLLS.has(r.coll)) return 'SR এই পরিবর্তন করতে পারে না';
+  }
+  return null;
+}
+
 async function runBatches(env, stmts, size = 80) {
   for (let i = 0; i < stmts.length; i += size) await env.DB.batch(stmts.slice(i, i + size));
 }
@@ -130,7 +194,9 @@ async function handle(req, env, url) {
     if (!canConcern(me, cid)) return err('এই Concern-এ আপনার অনুমতি নেই', 403);
     const since = p === '/changes' ? +url.searchParams.get('since') || 0 : 0;
     const ts = now();
-    return json({ ...(await loadConcern(env, cid, since)), ts });
+    const out = await loadConcern(env, cid, since);
+    if (me.role === 'SR') await filterForSR(env, cid, me, out);
+    return json({ ...out, ts });
   }
 
   if (p === '/sync' && method === 'POST') {
@@ -139,6 +205,8 @@ async function handle(req, env, url) {
     const up = Array.isArray(body.up) ? body.up : [], del = Array.isArray(body.del) ? body.del : [], kv = body.kv || {};
     if (me.role === 'SR') {
       if (up.some(r => !SR_COLLS.has(r.coll)) || del.length || Object.keys(kv).length) return err('SR এই পরিবর্তন করতে পারে না', 403);
+      const bad = await checkSRWrite(env, cid, me, up);
+      if (bad) return err(bad, 403);
     }
     // conflict check: someone else changed or created the same row since this client last saw it
     const keys = [...up, ...del];
