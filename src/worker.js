@@ -116,7 +116,7 @@ async function handle(req, env, url) {
   if (p === '/boot') {
     const concerns = (await env.DB.prepare('SELECT id,name FROM concerns ORDER BY id').all()).results.filter(c => canConcern(me, c.id));
     const allConcerns = (await env.DB.prepare('SELECT id,name FROM concerns ORDER BY id').all()).results;
-    const out = { me: publicUser(me), concerns, allConcerns, perms: await getSetting(env, 'perms', null), mother: await getSetting(env, 'mother', 'Mohammadia Digital'), ts: now() };
+    const out = { me: publicUser(me), concerns, allConcerns, perms: await getSetting(env, 'perms', null), rates: await getSetting(env, 'rates', {}), mother: await getSetting(env, 'mother', 'Mohammadia Digital'), ts: now() };
     if (isSuper(me)) out.users = (await env.DB.prepare('SELECT * FROM users ORDER BY id').all()).results.map(publicUser);
     else {
       // non-super users need the user list of their own concern only for names; no passwords ever leave the server
@@ -139,6 +139,24 @@ async function handle(req, env, url) {
     const up = Array.isArray(body.up) ? body.up : [], del = Array.isArray(body.del) ? body.del : [], kv = body.kv || {};
     if (me.role === 'SR') {
       if (up.some(r => !SR_COLLS.has(r.coll)) || del.length || Object.keys(kv).length) return err('SR এই পরিবর্তন করতে পারে না', 403);
+    }
+    // Super Admin's fixed sales rate: a locked role may only use the set rate (RP/MRP) on new or changed sale lines
+    if (me.role !== 'Super Admin' && up.some(r => r.coll === 'sales')) {
+      const cfg = ((await getSetting(env, 'rates', {}))[cid] || {})[me.role];
+      if (cfg && cfg.lock) {
+        const basis = cfg.b === 'mrp' ? 'mrp' : 'rp', prod = {};
+        for (const r of up.filter(r => r.coll === 'sales')) {
+          const old = await env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(cid, 'sales', String(r.rid)).first();
+          const prev = {}; if (old) for (const l of (JSON.parse(old.data).lines || [])) prev[l.imei + '|' + l.pid] = +l.rate;
+          for (const l of ((r.data && r.data.lines) || [])) {
+            if (prev[l.imei + '|' + l.pid] === +l.rate) continue;
+            if (!(l.pid in prod)) { const x = await env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(cid, 'products', String(l.pid)).first(); prod[l.pid] = x ? JSON.parse(x.data) : null; }
+            const p0 = prod[l.pid]; if (!p0) continue;
+            const want = +(p0[basis] || p0.rp || 0);
+            if (Math.abs(+l.rate - want) > 0.005) return err(`আপনার জন্য Sales Rate ${basis.toUpperCase()} (${want}) নির্ধারিত, অন্য রেটে বিক্রি করা যাবে না`, 403);
+          }
+        }
+      }
     }
     // conflict check: someone else changed or created the same row since this client last saw it
     const keys = [...up, ...del];
@@ -242,6 +260,7 @@ async function handle(req, env, url) {
 
   if (p === '/settings' && method === 'POST') {
     if (body.perms) await setSetting(env, 'perms', body.perms);
+    if (body.rates && typeof body.rates === 'object') await setSetting(env, 'rates', body.rates);
     if (body.mother) await setSetting(env, 'mother', String(body.mother));
     return json({ ok: true });
   }
