@@ -38,7 +38,8 @@ label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 .hint{font-size:13px;color:var(--mut);border-top:1px solid var(--ln);margin-top:14px;padding-top:12px}
 </style>
-<section id="login">
+<div id="splash" style="position:fixed;inset:0;display:grid;place-items:center;background:var(--nv);color:#fff;font-size:18px;z-index:40">Mohammadia Digital — লোড হচ্ছে…</div>
+<section id="login" style="display:none">
   <div class="lg">
     <div class="logo">MD</div>
     <h1>Inventory Management Software (IMS)</h1>
@@ -279,7 +280,7 @@ async function boot(){const j=await API('/boot');me={u:j.me.u,role:j.me.role,uid
  if(!ST.concerns.length){forceLogout('এই আইডির কোনো Concern নেই');return}
  ST.perms=j.perms||defPerms();if(me.role==SUPER)await Promise.all(ST.concerns.map(c=>loadConcernData(c.id)));
  await setConcernAsync(me.role==SUPER?ST.concerns[0].id:j.me.cid);$('#login').style.display='none';$('#setup').style.display='none';$('#app').classList.add('on');$('#un').textContent=me.u;$('#rl').textContent=me.role;renderTop();if(!location.hash||location.hash=='#')location.hash='dashboard';go()}
-function forceLogout(msg){me=null;TOKEN=null;try{localStorage.removeItem('ims_token')}catch(e){}$('#dlg').classList.remove('on');$('#app').classList.remove('on');$('#login').style.display='';$('#p').value='';if(msg)$('#le').textContent=msg}
+function forceLogout(msg){const sp=document.getElementById('splash');if(sp)sp.style.display='none';me=null;TOKEN=null;try{localStorage.removeItem('ims_token')}catch(e){}$('#dlg').classList.remove('on');$('#app').classList.remove('on');$('#login').style.display='';$('#p').value='';if(msg)$('#le').textContent=msg}
 
 
 /* ---------- helpers ---------- */
@@ -1015,7 +1016,10 @@ function showPO(id,pre){const p=pre||D.purchases.find(x=>x.id==id),sp=by('suppli
 $('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')$('#dlg').classList.remove('on')});
 $('#lo').onclick=()=>{const fin=()=>forceLogout('');if(!ONLINE){fin();return}saveNow().finally(()=>API('/logout',{}).catch(()=>{}).finally(fin))};
 window.addEventListener('beforeunload',e=>{if(me&&me.cid&&concernOf(me.cid)&&concernOf(me.cid).data){const x=diffOf(me.cid,D);if(x.up.length||x.del.length||Object.keys(x.kv).length){saveNow();e.preventDefault();e.returnValue=''}}});
-(async()=>{try{if(TOKEN){await boot();return}const st=await API('/status');if(st.setup){$('#login').style.display='none';$('#setup').style.display=''}}catch(e){if(e.message!='auth')$('#le').textContent='সার্ভারে পৌঁছানো যাচ্ছে না: '+e.message}})();
+(async()=>{const show=id=>{$('#splash').style.display='none';if(id)$(id).style.display=''};
+ try{if(TOKEN){try{await boot();$('#splash').style.display='none';return}catch(e){if(e.status||e.message=='auth'){TOKEN=null;try{localStorage.removeItem('ims_token')}catch(x){}}else throw e}}
+  const st=await API('/status');show(st.setup?'#setup':'#login')}
+ catch(e){show('#login');$('#le').textContent='সার্ভারে পৌঁছানো যাচ্ছে না, ইন্টারনেট দেখে আবার চেষ্টা করুন'}})();
 $('#mb').onclick=()=>$('#side').classList.toggle('open');
 addEventListener('hashchange',go);
 }
