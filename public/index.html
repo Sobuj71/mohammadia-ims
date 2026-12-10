@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mohammadia Digital IMS</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <style>
 /* VOICE: practical distributor back-office software, dense but calm
    IDEA: the shop's day book: every IMEI in, every IMEI out, every taka in and out
@@ -106,13 +107,14 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;backgro
   <nav class="side" id="side"><div class="brand">Mohammadia Digital</div><div id="menu"></div></nav>
   <div>
     <div class="top">
-      <button class="btn gh" id="mb" aria-label="Menu">☰</button>
-      <span class="pill" id="ttl">Dashboard</span><span id="csel"></span><span class="sp"></span><a href="#mypass" class="btn gh sm" style="display:inline-grid;place-items:center;text-decoration:none">Password</a>
-      <div class="who"><span id="un"></span><span class="role" id="rl"></span></div>
-      <button class="btn gh sm" id="lo">Log off</button>
+      <button class="hb" id="mb" aria-label="Menu"><i class="fa fa-align-left"></i></button>
+      <a href="#dashboard" class="dpill">Dashboard</a><span id="csel"></span>
+      <span class="sp"></span><div class="crumb">Home -&gt; <span id="ttl">Dashboard</span></div><span class="sp"></span>
+      <div class="umenu"><button class="ubtn" id="ubtn"><span id="un"></span> <i class="fa fa-user-circle"></i></button><span class="role" id="rl"></span>
+        <div class="udrop" id="udrop"><a href="#mypass"><i class="fa fa-unlock-alt"></i> Update Password</a><button id="lo"><i class="fa fa-sign-out"></i> Log off</button></div></div>
     </div>
     <main id="main"></main>
-    <footer><span>Copyright © 2026 Mohammadia Digital. All rights reserved</span><span>Mohammadia Digital IMS</span></footer>
+    <footer><span><u>Mohammadia Digital 2026 All rights reserved</u></span><span><u>Copyright © Mohammadia Digital</u></span><span></span></footer>
   </div>
 </div>
 
@@ -164,6 +166,63 @@ h2.pt{font-size:20px;margin:4px 0 10px;color:var(--nv2);text-decoration:underlin
 .pdf .r{text-align:right}.pdf .c{text-align:center}
 .pdf table.tot2{width:auto;margin:-1px 0 10px auto}.pdf table.tot2 td{border:1px solid #000;text-align:right;font-weight:700;min-width:80px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:empty{display:none}.bar>div{width:100%}}
+</style>
+<style id="oldtheme">
+/* Old-site look: Poppins 12px, grey page, navy rounded sidebar, blue table heads with green grid */
+:root{--bg:#ececec;--pn:#fff;--ink:#2c3e50;--mut:#5d6b7c;--nv:#203a53;--nv2:#285078;--ln:#c4daf1}
+:root[data-theme=dark]{--bg:#ececec;--pn:#fff;--ink:#2c3e50}
+body{font:12px/1.5 Poppins,"Hind Siliguri",sans-serif;background:#ececec;color:#2c3e50;color-scheme:light}
+@media(min-width:901px){#app.on{grid-template-columns:196px minmax(0,1fr);gap:0}nav.side{border-radius:18px;margin:4px;height:calc(100vh - 8px);top:4px}}
+nav.side{background:#203a53;padding:12px 8px}
+nav.side .brand{font:600 15px/1.25 Lato,"Helvetica Neue",Arial,sans-serif;background:#2a4866;border-radius:10px;padding:6px 10px;margin:2px 4px 14px;box-shadow:inset 0 0 0 1px #ffffff1a}
+nav.side summary,nav.side a.d{font-size:13.5px;font-weight:400;padding:9px 15px;min-height:0;border-radius:10px;color:#f0f4f8;gap:8px}
+nav.side summary i,nav.side a.d i{width:16px;text-align:center;color:#9cc3e6}
+nav.side summary::after{content:none}
+nav.side .sub a{font-size:12.5px;padding:6px 10px 6px 26px;color:#d6e2ee}
+nav.side .grp{color:#9fb4cc;padding-left:22px}
+body.mini #app.on{grid-template-columns:0 minmax(0,1fr)}body.mini nav.side{display:none}
+.top{background:#fff;border-radius:14px;margin:4px 6px 6px;padding:10px 16px;box-shadow:0 1px 4px #0000001f;gap:12px;flex-wrap:nowrap}
+.hb{width:30px;height:30px;border:2px solid #c9d6e3;border-radius:4px;background:#285078;color:#fff;cursor:pointer;display:grid;place-items:center}
+.dpill{font:17px/1 math,"Times New Roman",serif;background:#285078;color:#fff;border-radius:8px;padding:6px 12px;text-decoration:none;white-space:nowrap}
+.crumb{background:#b3e3f9;color:#0aaa2e;padding:8px 15px;min-width:min(300px,40vw);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#csel select{min-height:30px;font-size:12px;padding:2px 6px}
+.umenu{position:relative;display:flex;align-items:center;gap:6px}.ubtn{background:none;border:0;font:13px Poppins,sans-serif;color:#2c3e50;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}.ubtn i{font-size:28px;color:#203a53}
+.role{background:#285078;font-size:10px}
+.udrop{display:none;position:absolute;right:0;top:40px;background:#fff;border-radius:8px;box-shadow:0 6px 20px #0003;min-width:170px;z-index:20;padding:6px}.udrop.on{display:block}
+.udrop a,.udrop button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:#2c3e50;text-decoration:none;font:12px Poppins,sans-serif;cursor:pointer;border-radius:6px}.udrop a:hover,.udrop button:hover{background:#eef3f8}
+main{padding:0 6px 16px}
+.pane{border-radius:4px;padding:12px 16px;margin-bottom:10px;box-shadow:none}
+.pane>h3,.pane .bar h3,h2.pt,.ihead{font:19px/1.2 Impact,"Arial Narrow Bold",fantasy;color:#285078!important;text-decoration:underline;font-weight:400;letter-spacing:.2px;margin:2px 0 10px}
+.ihead{margin:4px 2px 8px}
+label{font-weight:700;font-size:12px;color:#2c3e50}
+input,select,textarea{min-height:32px;padding:5px 9px;border:1px solid #c4daf1;border-radius:3px;font:12px Poppins,sans-serif;background:#fff;color:#2c3e50}
+input[readonly]{background:#eceff2}
+.btn{min-height:30px;padding:4px 10px;font:12px Poppins,sans-serif;background:#285078;border:2px solid #fefcfcdb;border-radius:3px}
+.btn.gh{background:#fff;color:#285078;border:1px solid #9fb6cd}
+.btn.sm{min-height:26px;padding:2px 8px;font-size:11.5px}
+.bar .btn,.frm>.btn,form.bar button.btn,.bprev{background:#223dd2;border-color:#223dd2}
+a.btn[href="#po-new"],a.btn[href="#sale-new"]{background:#285078!important}
+.cards .cd{border-radius:6px;min-height:118px;font-family:Lato,sans-serif;font-size:14px}.cd b{font-size:22px}
+table{font-size:12px;border-collapse:collapse;border:2px solid #3aa84a}
+th{background:#316497!important;color:#fff!important;font-weight:700;font-size:12px;text-align:center!important;padding:8px;border:1px solid #3aa84a}
+td{text-align:center;padding:8px;border:1px solid #3aa84a}
+tbody tr:nth-child(odd) td{background:#ececec}tbody tr:nth-child(even) td{background:#dfe3e6}
+.pdf table td,.pdf table th{background:none!important;color:#000!important;border:0;text-align:inherit}
+.pdf table.grid td,.pdf table.grid th{border:1px solid #000}.pdf table.grid th{background:#ddd!important;text-align:center!important}
+.pdf table.stack td,.pdf table.stack th{border:1px solid #000}
+.pdf table{border:0}.pdf td.r,.pdf th.r{text-align:right}.pdf .c{text-align:center}
+td.n,th.n{text-align:right}
+.actbtn{background:#203a53;color:#fff;font:600 11.5px Poppins,sans-serif;border:1px solid #ffffff24;border-radius:6px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+footer{background:#2b5a8a;border-radius:10px;margin:6px;padding:16px 12px;color:#fff;font-size:12px}footer span{flex:1}footer span:nth-child(2){text-align:center}
+#dlg.pdfmode .box{padding:0;width:min(740px,96vw);border-radius:4px;overflow:hidden}
+.pdfhd{display:flex;justify-content:space-between;align-items:center;background:#2b5a8a;color:#fff;padding:10px 14px;min-height:42px;font-weight:600}.pdfhd button{background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.pdfbody{padding:14px}.pdfbody iframe{width:100%;height:72vh;border:0;background:#525659}
+.pdfwait{padding:40px;text-align:center;color:#2b5a8a;font-size:14px}
+.pdftools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pdfprev{max-height:65vh;overflow:auto;border:1px solid #ddd}
+.actlist{display:grid;gap:6px;padding:14px}.actlist button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #c4daf1;border-radius:6px;background:#f6f9fc;font:13px Poppins,sans-serif;color:#203a53;cursor:pointer;text-align:left}.actlist button:hover{background:#e6eef7}
+.pdfhost{position:fixed;left:-20000px;top:0;background:#fff;color:#000}
+@media print{body *{visibility:hidden}.pdfprev,.pdfprev *{visibility:visible}.pdfprev{position:absolute;left:0;top:0;max-height:none;overflow:visible;border:0}}
+@media(max-width:900px){footer{flex-direction:column;gap:4px;text-align:center}footer span:nth-child(2){text-align:center}td,td.n{text-align:left}.ubtn #un{display:none}.top{margin:0 0 6px;border-radius:0 0 12px 12px}.crumb{display:none}.top{flex-wrap:wrap}input,select,textarea{font-size:16px}}
 </style>
 <div class="toast" id="toast"></div>
 <div id="dlg"><div class="box" id="dbox"></div></div>
@@ -353,10 +412,11 @@ const allowed=k=>isSup()||(ST.perms[me.role]||[]).includes(k);
 const TITLES={'sale-new':'New Sales Order','po-new':'New Purchase Order'};
 const can=v=>v=='dashboard'||v=='mypass'||(!!ITEMS.find(i=>i[0]==v)&&allowed(v));
 const title=v=>v=='dashboard'?'Dashboard':v=='mypass'?'Change Password':v=='sale-new'?(draft&&draft.editId?'Edit Sales Order':'New Sales Order'):v=='po-new'?(draft&&draft.editId?'Edit Purchase Order':'New Purchase Order'):(ITEMS.find(i=>i[0]==v)||[0,'Dashboard'])[1];
+const GICON={'Super Admin':'fa-shield','Basic Modules':'fa-cog','Staff':'fa-users','Customers & Suppliers':'fa-address-book','Inventory Management':'fa-calculator','SR Visit':'fa-motorcycle','Account management':'fa-briefcase','MIS Report':'fa-flag-checkered','SMS Service':'fa-commenting','Accounting Report':'fa-line-chart','Investment':'fa-money'};
 function renderMenu(){
- $('#menu').innerHTML=`<a class="d ${view=='dashboard'?'on':''}" href="#dashboard">Dashboard</a>`+MENU.map(g=>{const its=g[1].filter(i=>!i[1]||allowed(i[0]));if(!its.some(i=>i[1]))return '';
+ $('#menu').innerHTML=`<a class="d ${view=='dashboard'?'on':''}" href="#dashboard"><i class="fa fa-tachometer"></i> Dashboard</a>`+MENU.map(g=>{const its=g[1].filter(i=>!i[1]||allowed(i[0]));if(!its.some(i=>i[1]))return '';
   const open=its.some(i=>i[0]==view||(view=='sale-new'&&i[0]=='sales')||(view=='po-new'&&i[0]=='purchase'));
-  return `<details${open?' open':''}><summary>${g[0]}</summary><div class="sub">${its.map((i,k)=>i[1]?`<a href="#${i[0]}" class="${i[0]==view?'on':''}">${i[1]}</a>`:(its[k+1]&&its[k+1][1]?`<div class="grp">${i[0].slice(1)}</div>`:'')).join('')}</div></details>`}).join('')}
+  return `<details${open?' open':''}><summary><i class="fa ${GICON[g[0]]||'fa-folder'}"></i> ${g[0]}</summary><div class="sub">${its.map((i,k)=>i[1]?`<a href="#${i[0]}" class="${i[0]==view?'on':''}">${i[1]}</a>`:(its[k+1]&&its[k+1][1]?`<div class="grp">${i[0].slice(1)}</div>`:'')).join('')}</div></details>`}).join('')}
 
 /* ---------- simple master pages (code + name style) ---------- */
 const MASTER={
@@ -410,7 +470,7 @@ dashboard(){
 purchase(){
  const rows=D.purchases.filter(p=>inRange(p.date)).slice().reverse();
  return pendingTable()+`<div class="pane"><div class="bar"><h3 style="margin:0;color:var(--nv2)">Existing purchase orders.</h3><span class="sp"></span><a class="btn" href="#po-new" style="display:inline-grid;place-items:center;text-decoration:none">Create new order</a></div>${dateBar(F.f,F.t)}
- ${table([['Sl',(r,i)=>i+1],['Challan No',p=>esc(p.challan)],['Order Date',p=>p.date],['Supplier',p=>esc(by('suppliers',p.supplierId).name)],['Company',p=>esc(by('companies',by('products',p.lines[0]?.pid).companyId).name)],['Contact No',p=>esc(by('suppliers',p.supplierId).phone)],['Status',()=>'Purchase'],['WF Status',()=>'Approved'],['Actions',p=>`<button class="btn gh sm" data-po="${p.id}">Invoice</button> <button class="btn gh sm" data-polbl="${p.id}">Print</button>${isAdm()?` <button class="btn gh sm" data-poedit="${p.id}">Edit</button>`:''}${isSup()?` <button class="btn gh sm" data-delpo="${p.id}">Delete</button>`:''}`]],rows)}</div>`},
+ ${table([['Sl',(r,i)=>i+1],['Challan No',p=>esc(p.challan)],['Order Date',p=>p.date],['Supplier',p=>esc(by('suppliers',p.supplierId).name)],['Company',p=>esc(by('companies',by('products',p.lines[0]?.pid).companyId).name)],['Contact No',p=>esc(by('suppliers',p.supplierId).phone)],['Status',()=>'Purchase'],['WF Status',()=>'Approved'],['Actions',p=>`<button class="actbtn" data-acts="p|${p.id}"><i class="fa fa-th-large"></i> Actions</button>`]],rows)}</div>`},
 'po-new'(){
  if(!draft||draft.kind!='po')draft={kind:'po',supplierId:D.suppliers[0]?.id,date:today(),challan:String(nid(D.purchases)).padStart(5,'0'),lines:[],flatPer:0,flatDis:0,adj:0,pay:0,remarks:''};
  const G=pGross(draft),TD=pTotDis(draft),N=pNet(draft),ro=v=>`<input readonly value="${v}" style="text-align:right">`;
@@ -442,7 +502,7 @@ purchase(){
 sales(){
  const rows=mine(D.sales).filter(s=>inRange(s.date)).slice().reverse();
  return `<div class="pane"><div class="bar"><h3 style="margin:0;color:var(--nv2)">Existing sales orders.</h3><span class="sp"></span><a class="btn" href="#sale-new" style="display:inline-grid;place-items:center;text-decoration:none">Create new order</a></div>${dateBar(F.f,F.t)}
- ${table([['Sl',(r,i)=>i+1],['Invoice No',s=>esc(s.invoice)],['Sales Date',s=>s.date],['A/C',s=>esc(by('customers',s.customerId).code)],['Customer',s=>esc(by('customers',s.customerId).name)],['Contact No',s=>esc(by('customers',s.customerId).phone)],['Due Amount',s=>tk2(sNet(s)-s.pay),'n'],['Status',()=>'Sales'],['Actions',s=>`<select class="act" data-sact="${s.id}" style="width:150px;min-height:34px;font-size:14px"><option value="">Actions</option><option value="inv">Invoice</option><option value="inv2">Invoice2</option><option value="pos">POS</option><option value="posr">POS Receipt</option><option value="mr">Money Receipt</option><option value="ch">Challan</option>${isAdm()?'<option value="edit">Edit</option>':''}${isSup()?'<option value="del">Delete</option>':''}</select>`]],rows)}</div>`},
+ ${table([['Sl',(r,i)=>i+1],['Invoice No',s=>esc(s.invoice)],['Sales Date',s=>s.date],['A/C',s=>esc(by('customers',s.customerId).code)],['Customer',s=>esc(by('customers',s.customerId).name)],['Contact No',s=>esc(by('customers',s.customerId).phone)],['Due Amount',s=>tk2(sNet(s)-s.pay),'n'],['Status',()=>'Sales'],['Actions',s=>`<button class="actbtn" data-acts="s|${s.id}"><i class="fa fa-th-large"></i> Actions</button>`]],rows)}</div>`},
 'sale-new'(){
  const cs=myCust();
  if(!draft||draft.kind!='so')draft={kind:'so',customerId:cs[0]?.id,date:today(),remind:today(),lines:[],flatDis:0,flatPer:0,adj:0,pay:0,remarks:'',manual:false};
@@ -729,7 +789,7 @@ function showMR(id){const x=D.collections.find(c=>c.id==id),c=by('customers',x.c
  <tr><td>Rec. TK</td><td>: <span class="db">${n2(x.amount).replace('.00','')}</span></td><td>Adjustment</td><td>: <span class="db">${n2(x.adjust)}</span></td><td>Remaining Due</td><td>: <span class="db">${n2(due)}</span></td></tr>
  <tr><td>In Word</td><td colspan="5">: In word , ${inWords(x.amount)}  Taka Only.</td></tr></table>
  <div style="display:flex;justify-content:space-between;margin-top:60px;font-size:11px"><span style="border-top:1px solid #000;padding-top:2px">Customer Signature</span><span style="border-top:1px solid #000;padding-top:2px">Authorized Signature</span></div></div>
- <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on')}
+ <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
 function collRep(title,R,name,det,emp){let body='',G=[0,0];const key=emp?(x=>{const e=D.employees.find(e=>e.user==x.by);return e?e.name:x.by}):det;
  [...new Set(R.map(key))].forEach(k=>{const L=R.filter(x=>key(x)==k);const t=[sumA(L),L.reduce((a,x)=>a+(+x.adjust||0),0)];G[0]+=t[0];G[1]+=t[1];
   body+=L.map((x,i)=>`<tr>${emp?`<td>${i?'':esc(k)}</td>`:`<td>${i?'':`<b>${esc(k)}</b>`}</td>`}<td>${d8(x.date)}</td>${emp?`<td>${esc(name(x))}</td><td>${esc(det(x))}</td>`:''}<td>${x.paymentType=='MBanking'?'MBanking':'Cash'}</td><td></td><td>${esc(x.accountNo||'')}</td><td></td><td>${x.accountNo?'':'No A/C'}</td><td class="r">${n2(x.amount)}</td><td class="r">${n2(x.adjust||0)}</td></tr>`).join('')+`<tr><td></td><td colspan="${emp?8:6}" class="r"><b>${emp?'Total':'Sub Total'} :</b></td><td class="r"><b>${n2(t[0])}</b></td><td class="r"><b>${n2(t[1])}</b></td></tr>`});
@@ -756,7 +816,8 @@ function cashRows(){const rows=[];const P=(d,t,i,o)=>rows.push({d,t,i,o});
  D.assets.concat(D.currentassets).forEach(x=>P(x.date,'Asset: '+x.name,0,+x.amount));return rows.sort((a,b)=>a.d.localeCompare(b.d))}
 function bal(){const cash=cashRows().reduce((a,x)=>a+x.i-x.o,0),bank=D.banktx.reduce((a,x)=>a+(x.type=='Deposit'?+x.amount:-x.amount),0),ar=D.customers.reduce((a,c)=>a+custDue(c.id),0),stock=D.imeis.filter(x=>inStock(x)||x.st=='visit').reduce((a,x)=>a+x.dp,0),fixed=sumA(D.assets),cur=sumA(D.currentassets),ap=D.suppliers.reduce((a,s)=>a+supDue(s.id),0),loan=sumA(D.liabrec)-sumA(D.liabpay);
  return{cash,bank,ar,stock,fixed,cur,ap,loan,eq:cash+bank+ar+stock+fixed+cur-ap-loan}}
-function rep(t,body,dated){const fd=x=>d8(x);return `${dated?`<div class="pane" style="padding:10px 16px">${dateBar(F.f,F.t)}</div>`:''}<div class="pane" style="padding:10px"><div class="pdf rp">${pdfHead()}<div style="text-align:right;font-size:10px;margin-top:-44px">Date: ${new Date().toLocaleString('en-US')}</div><hr style="border:0;border-top:1px solid #000;margin-top:34px">
+function rep(t,body,dated){return `${dated?`<div class="pane" style="padding:10px 16px">${dateBar(F.f,F.t)}</div>`:''}<div class="repsrc" hidden><div class="pdf rp">${pdfHead()}<div style="text-align:right;font-size:10px;margin-top:-44px">Date: ${new Date().toLocaleString('en-US')}</div><hr style="border:0;border-top:1px solid #000;margin-top:34px"><div style="text-align:center;margin:6px 0 8px;${t?'':'visibility:hidden'}"><span class="sib">${t}${dated===1?` for the date from : ${d8(F.f)} To ${d8(F.t)}`:''}</span></div>${body}<div style="display:flex;justify-content:space-between;font-size:10px;margin-top:24px"><span>Printed by ${esc(me.u)}</span><span>1 of 1</span></div></div></div>`}
+function repOld(t,body,dated){const fd=x=>d8(x);return `${dated?`<div class="pane" style="padding:10px 16px">${dateBar(F.f,F.t)}</div>`:''}<div class="pane" style="padding:10px"><div class="pdf rp">${pdfHead()}<div style="text-align:right;font-size:10px;margin-top:-44px">Date: ${new Date().toLocaleString('en-US')}</div><hr style="border:0;border-top:1px solid #000;margin-top:34px">
  <div style="text-align:center;margin:6px 0 8px;${t?'':'visibility:hidden'}"><span class="sib">${t}${dated===1?` for the date from : ${fd(F.f)} To ${fd(F.t)}`:''}</span></div>${body}
  <div style="display:flex;justify-content:space-between;font-size:10px;margin-top:24px"><span>Printed by ${esc(me.u)}</span><span>1 of 1</span></div></div></div>`}
 function expView(kind){const hs=D.heads.filter(h=>h.kind==kind);const pre=kind=='Expense'?'EX-':'IN-';
@@ -812,9 +873,12 @@ function go(){
  if(v=='sale-new'&&!can('sales'))v='dashboard';if(v=='po-new'&&!can('purchase'))v='dashboard';
  if(!['sale-new','po-new'].includes(v)&&!can(v))v='dashboard';
  if(view!=v){editId=null;if(!['sale-new','po-new'].includes(v))draft=null}view=v;
- $('#ttl').textContent=title(v);renderMenu();
+ $('#ttl').textContent=title(v);renderMenu();window.__view=v;
  $('#main').innerHTML=MASTER[v]?masterView(v):V[v]?V[v]():`<div class="pane ph"><b>${esc(title(v))}</b>এই পেজটা মূল সাইটে আছে। পরের ধাপে এটাও হুবহু বানানো হবে।</div>`;
  $('#side').classList.remove('open');if(v=='dashboard')drawCharts();
+ const rs=$('#main .repsrc');if(rs){const hasF=$('#main form[data-a=filter]');document.querySelectorAll('#main form[data-a=filter] button').forEach(x=>{if(/Search|Show|Preview/.test(x.textContent))x.innerHTML='Preview'});
+  $('#main').insertAdjacentHTML('afterbegin',`<h4 class="ihead">${esc(title(v))}.</h4>`);if(!hasF)rs.insertAdjacentHTML('beforebegin','<div class="pane" style="text-align:center"><button class="btn bprev" data-prev>Preview</button></div>');if(window.__autoPrev){window.__autoPrev=false;openRep()}}
+ else if(!/^sa-|^mypass|^dashboard|^sale-new|^po-new|^return$|^replace$|^poreturn$|^transfer$|^srvisit|^collection$|^deliveries$/.test(v)&&!$('#main .pt')&&!$('#main .ihead')&&!$('#main h3'))$('#main').insertAdjacentHTML('afterbegin',`<h4 class="ihead">${esc(title(v))}.</h4>`);
 }
 const rerender=()=>{const y=scrollY;go();scrollTo(0,y)};
 const done=m=>{save();rerender();toast(m)};
@@ -826,7 +890,7 @@ document.addEventListener('submit',e=>{
  if(fm.id=='sf'){const btn=fm.querySelector('button');if(f.p!=f.p2){$('#se').textContent='Password দুবার মেলেনি';return}btn.disabled=true;API('/setup',{mother:f.mother,concern:f.concern,u:f.u,p:f.p,name:f.name}).then(async j=>{TOKEN=j.token;try{localStorage.setItem('ims_token',TOKEN)}catch(e){}
   const d=fixD(blankConcern(f.concern,f.address,f.mobile));d.opening.cash=+f.cash||0;ST.concerns=[{id:j.cid,name:f.concern,data:d}];SNAP[j.cid]={rec:{},kv:{}};await syncConcern(j.cid);await boot()}).catch(e=>{$('#se').textContent=e.message}).finally(()=>btn.disabled=false);return}
  const a=fm.dataset.a;
- if(a=='filter'){Object.assign(F,f);if(fm.querySelector('[name=od]'))F.od=f.od||'';rerender();return}
+ if(a=='filter'){if($('#main .repsrc'))window.__autoPrev=true;Object.assign(F,f);if(fm.querySelector('[name=od]'))F.od=f.od||'';rerender();return}
  if(a=='concern'){(async()=>{if(editId){const c=concernOf(editId);Object.assign(c.data.company,{name:f.name,address:f.address,mobile:f.mobile});c.name=f.name;(ST.allConcerns||[]).forEach(x=>{if(x.id==c.id)x.name=f.name});await API('/concerns',{id:c.id,name:f.name});await syncConcern(c.id);editId=null}
   else{const r=await API('/concerns',{name:f.name});const d=fixD(blankConcern(f.name,f.address,f.mobile));d.opening.cash=+f.cash||0;ST.concerns.push({id:r.id,name:f.name,data:d});(ST.allConcerns=ST.allConcerns||[]).push({id:r.id,name:f.name});SNAP[r.id]={rec:{},kv:{}};await syncConcern(r.id)}
   renderTop();rerender();toast('Concern সেভ হয়েছে')})().catch(e=>toast(e.message));return}
@@ -893,7 +957,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.ppview){const x=D.pendingpos.find(y=>y.id==d.ppview);showPO(0,x)}
  else if(d.ppedit){const x=D.pendingpos.find(y=>y.id==d.ppedit);draft={kind:'po',pendId:x.id,supplierId:x.supplierId,date:x.date,challan:x.challan,lines:x.lines.map(l=>({...l,imeis:[...l.imeis]})),flatPer:x.flatPer||0,flatDis:x.flatDis||0,adj:x.adj||0,pay:x.pay||0,remarks:x.remarks||''};location.hash='po-new';rerender()}
  else if(d.ppdel){if(b.dataset.sure){D.pendingpos=D.pendingpos.filter(y=>y.id!=d.ppdel);done('অর্ডার মুছে ফেলা হয়েছে')}else{b.dataset.sure=1;b.textContent='নিশ্চিত?';b.classList.add('rd')}}
- else if(d.ppno){const x=D.pendingpos.find(y=>y.id==d.ppno);$('#dbox').innerHTML=`<h3>Challan ${esc(x.challan)} বাতিল করবেন?</h3><form data-a="ppreject" data-id="${x.id}"><label>কারণ (Manager দেখতে পাবে)</label><input name="reason" required><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn gh" data-close>Cancel</button><button class="btn rd">Reject</button></div></form>`;$('#dlg').classList.add('on')}
+ else if(d.ppno){const x=D.pendingpos.find(y=>y.id==d.ppno);$('#dbox').innerHTML=`<h3>Challan ${esc(x.challan)} বাতিল করবেন?</h3><form data-a="ppreject" data-id="${x.id}"><label>কারণ (Manager দেখতে পাবে)</label><input name="reason" required><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn gh" data-close>Cancel</button><button class="btn rd">Reject</button></div></form>`;$('#dlg').classList.add('on');pdfify()}
  else if(d.ppok){const x=D.pendingpos.find(y=>y.id==d.ppok);const have=new Set(D.imeis.map(i=>i.imei));const dup=x.lines.flatMap(l=>l.imeis).find(i=>have.has(i));if(dup){toast('IMEI '+dup+' আগেই স্টকে আছে — Manager-কে ঠিক করতে বলুন বা Reject করুন');return}
   const id=nid(D.purchases);const {status,reason,at,...po}=x;po.id=id;if(D.purchases.some(y=>y.challan==po.challan)||/^P-/.test(po.challan))po.challan=pad('',id,5);po.approvedBy=me.u;po.approvedAt=new Date().toLocaleString('en-GB');
   po.lines.forEach(l=>l.imeis.forEach(im=>D.imeis.push({imei:im,pid:l.pid,colorId:l.colorId,godownId:l.godownId,dp:+(l.dp-pDis(l)).toFixed(2),poId:id,soId:0})));D.purchases.push(po);D.pendingpos=D.pendingpos.filter(y=>y.id!=x.id);done('অনুমোদন দেওয়া হয়েছে — Challan '+po.challan+' স্টকে যোগ হয়েছে')}
@@ -915,6 +979,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.savecash){const k=d.savecash,col=k=='col';if(!(+draft.amount>0)&&!(+draft.adjust>0)){toast('Amount দিন');return}const arr=col?D.collections:D.deliveries,id=nid(arr);
   const x={id,receipt:pad('',id,5),date:draft.date,type:draft.type,amount:+draft.amount||0,adjust:+draft.adjust||0,paymentType:draft.paymentType,accountNo:draft.accountNo,remarks:draft.remarks,by:me.u};if(col){x.customerId=+draft.pid;x.remind=draft.remind}else x.supplierId=+draft.pid;
   arr.push(x);draft=null;done('সেভ হয়েছে');if(col)saveNow().then(()=>{if(D.collections.some(x=>x.id==id))showMR(id)})}
+ else if(d.acts){const [k,id]=d.acts.split('|');const L=k=='s'?[...(isAdm()?[['edit','Edit','fa-pencil']]:[]),['inv','Invoice','fa-file-text-o'],['inv2','Invoice2','fa-file-o'],['pos','POS','fa-print'],['posr','POS Receipt','fa-ticket'],['mr','Money Receipt','fa-money'],['ch','Challan','fa-truck'],...(isSup()?[['del','Delete','fa-trash']]:[])]:[...(isAdm()?[['pedit','Edit','fa-pencil']]:[]),['pprint','Print','fa-barcode'],['pinv','Invoice','fa-file-text-o'],...(isSup()?[['pdel','Delete','fa-trash']]:[])];
+  $('#dbox').innerHTML=`<div class="pdfhd"><span>Order Actions</span><button data-close aria-label="Close">×</button></div><div class="actlist">${L.map(x=>`<button data-act="${x[0]}|${id}"><i class="fa ${x[2]}"></i> ${x[1]}</button>`).join('')}</div>`;$('#dlg').classList.add('on','pdfmode')}
+ else if(d.act){const [v,id0]=d.act.split('|'),id=+id0;$('#dlg').classList.remove('on','pdfmode');
+  if(v=='inv')showInv(id);else if(v=='inv2')showInv(id,true);else if(v=='pos')showPOS(id);else if(v=='posr')showSaleMR(id,true);else if(v=='mr')showSaleMR(id,false);else if(v=='ch')showChallan(id);else if(v=='edit')editSale(id);else if(v=='del')delSale(id);
+  else if(v=='pinv')showPO(id);else if(v=='pprint'){const p=D.purchases.find(x=>x.id==id);showLabel(p.lines.flatMap(l=>l.imeis))}else if(v=='pedit'){const b2=document.createElement('button');b2.dataset.poedit=id;document.body.appendChild(b2);b2.click();b2.remove()}else if(v=='pdel'){const b2=document.createElement('button');b2.dataset.delpo=id;b2.dataset.sure=1;if(confirmBox('Purchase order মুছবেন?',()=>{document.body.appendChild(b2);b2.click();b2.remove()}))return}}
+ else if('prev' in d)openRep()
  else if(d.mr)showMR(+d.mr)
  else if(d.delsale){const s=D.sales.find(x=>x.id==d.delsale);s.lines.forEach(l=>{const it=imeiOf(l.imei);if(it&&it.soId==s.id)it.soId=0});D.sales=D.sales.filter(x=>x.id!=s.id);$('#dlg').classList.remove('on');done('বিক্রি মুছে ফেলা হয়েছে')}
  else if(d.delcol){if(b.dataset.sure){D.collections=D.collections.filter(x=>x.id!=d.delcol);done('মুছে ফেলা হয়েছে')}else{b.dataset.sure=1;b.textContent='নিশ্চিত?';b.classList.add('rd')}}
@@ -924,7 +994,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.delu){if(b.dataset.sure){API('/users/delete',{id:+d.delu}).then(j=>{ST.users=j.users;rerender();toast('User মুছে ফেলা হয়েছে')}).catch(e=>toast(e.message))}else{b.dataset.sure=1;b.textContent='নিশ্চিত?';b.classList.add('rd')}}
  else if('permreset' in d){ST.perms=defPerms();API('/settings',{perms:ST.perms}).then(()=>{rerender();toast('মূল সাইটের মতো Permission ফিরিয়ে আনা হয়েছে')}).catch(e=>toast(e.message))}
  else if('copybk' in d){navigator.clipboard.writeText($('#bk').value).then(()=>toast('কপি হয়েছে')).catch(()=>{$('#bk').select();toast('সিলেক্ট করা হয়েছে, Ctrl+C চাপুন')})}
- else if(d.dedit){const [k,id]=d.dedit.split('|');const o=D[k].find(x=>String(x.id)==id);$('#dbox').innerHTML=`<h3>Edit ${esc(k)} #${esc(id)}</h3><form data-a="dedit" data-ref="${esc(d.dedit)}"><textarea name="j" rows="14" style="font-family:monospace;font-size:13px">${esc(JSON.stringify(o,null,1))}</textarea><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn gh" data-close>Cancel</button><button class="btn">Save</button></div></form>`;$('#dlg').classList.add('on')}
+ else if(d.dedit){const [k,id]=d.dedit.split('|');const o=D[k].find(x=>String(x.id)==id);$('#dbox').innerHTML=`<h3>Edit ${esc(k)} #${esc(id)}</h3><form data-a="dedit" data-ref="${esc(d.dedit)}"><textarea name="j" rows="14" style="font-family:monospace;font-size:13px">${esc(JSON.stringify(o,null,1))}</textarea><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn gh" data-close>Cancel</button><button class="btn">Save</button></div></form>`;$('#dlg').classList.add('on');pdfify()}
  else if(d.ddel){const [k,id]=d.ddel.split('|');if(b.dataset.sure){D[k]=D[k].filter(x=>String(x.id)!=id);done('মুছে ফেলা হয়েছে')}else{b.dataset.sure=1;b.textContent='নিশ্চিত?';b.classList.add('rd')}}
  else if(d.delpo){const p=D.purchases.find(x=>x.id==d.delpo);const im=p.lines.flatMap(l=>l.imeis);if(im.some(x=>{const it=imeiOf(x);return it&&(it.soId||it.st)})){toast('এই চালানের কিছু সেট বিক্রি/ফেরত হয়েছে, মোছা যাবে না');return}if(b.dataset.sure){D.imeis=D.imeis.filter(x=>x.poId!=p.id);D.purchases=D.purchases.filter(x=>x.id!=p.id);done('Purchase order মুছে ফেলা হয়েছে, স্টক থেকেও বাদ')}else{b.dataset.sure=1;b.textContent='নিশ্চিত?';b.classList.add('rd')}}
  else if(d.polbl){const p=D.purchases.find(x=>x.id==d.polbl);showLabel(p.lines.flatMap(l=>l.imeis))}
@@ -935,13 +1005,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   s.lines.forEach(l=>{const it=imeiOf(l.imei);it.soId=id;if(it.st=='visit')it.st=''});if(!old)D.sales.push(s);draft=null;save();location.hash='sales';toast('বিক্রি সেভ হয়েছে');saveNow().then(()=>{if(D.sales.some(x=>x.id==id))showInv(id)})}
  else if(d.inv)showInv(+d.inv,!!d.noimei)
  else if(d.po)showPO(+d.po)
- else if('close' in d)$('#dlg').classList.remove('on')
+ else if('close' in d)$('#dlg').classList.remove('on','pdfmode')
  else if(b.id=='rst'){}
 });
 function editSale(id){const s=D.sales.find(x=>x.id==id);if(D.returns.some(r=>r.saleId==id)||D.replacements.some(r=>r.saleId==id)){toast('এই বিক্রিতে Return/Replacement আছে — আগে সেটা মুছুন');return}
  draft={kind:'so',editId:id,customerId:s.customerId,date:s.date,remind:s.remind||s.date,lines:s.lines.map(l=>({...l})),flatDis:s.flatDis||0,flatPer:s.flatPer||0,adj:s.adj||0,pay:s.pay||0,remarks:s.remarks||''};location.hash='sale-new';rerender()}
 function delSale(id){if(D.returns.some(r=>r.saleId==id)||D.replacements.some(r=>r.saleId==id)){toast('এই বিক্রিতে Return/Replacement আছে — আগে সেটা মুছুন');return}const s=D.sales.find(x=>x.id==id);
- $('#dbox').innerHTML=`<h3>Invoice ${esc(s.invoice)} মুছবেন?</h3><p>${esc(by('customers',s.customerId).name)} · ${s.lines.length} পিস · ${n2(sNet(s))}। সেটগুলো স্টকে ফিরে যাবে আর কাস্টমারের বাকি থেকে বাদ যাবে।</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gh" data-close>Cancel</button><button class="btn rd" data-delsale="${id}">Delete</button></div>`;$('#dlg').classList.add('on')}
+ $('#dbox').innerHTML=`<h3>Invoice ${esc(s.invoice)} মুছবেন?</h3><p>${esc(by('customers',s.customerId).name)} · ${s.lines.length} পিস · ${n2(sNet(s))}। সেটগুলো স্টকে ফিরে যাবে আর কাস্টমারের বাকি থেকে বাদ যাবে।</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gh" data-close>Cancel</button><button class="btn rd" data-delsale="${id}">Delete</button></div>`;$('#dlg').classList.add('on');pdfify()}
 function buildSale(id){const c=by('customers',draft.customerId);return{id,invoice:String(id||nid(D.sales)).padStart(5,'0'),date:draft.date,remind:draft.remind,customerId:+draft.customerId,srId:c.srId,lines:draft.lines.map(l=>({...l})),flatDis:+draft.flatDis||0,flatPer:+draft.flatPer||0,adj:+draft.adj||0,pay:+draft.pay||0,remarks:draft.remarks,by:me.u,at:new Date().toLocaleString('en-GB')}}
 function lockedIm(im){if(!draft||!draft.editId)return false;const it=D.imeis.find(x=>x.imei==im&&x.poId==draft.editId);return !!it&&!inStock(it)}
 function lockedWhy(im){const it=D.imeis.find(x=>x.imei==im&&x.poId==draft.editId)||{};return it.soId?'Sold':({poreturn:'Returned',damaged:'Damaged',visit:'With SR',transfer:'Transferred'}[it.st]||'Locked')}
@@ -949,6 +1019,20 @@ const needsApproval=()=>me&&me.role=='Manager';
 function pendingTable(){const P=D.pendingpos.slice().reverse();if(!P.length)return '';const mineOnly=me.role=='Manager';
  return `<div class="pane" style="border:2px solid #f3b33d"><h3 style="color:#b7791f">অনুমোদনের অপেক্ষায় (Pending Approval) — ${P.filter(x=>x.status=='Pending').length}টা</h3>${table([['Challan',x=>esc(x.challan)],['Date',x=>x.date],['Supplier',x=>esc(by('suppliers',x.supplierId).name)],['Qty',x=>x.lines.reduce((a,l)=>a+l.imeis.length,0),'n'],['Net Total',x=>n2(pNet(x)),'n'],['Entry By',x=>esc(x.by||'')],['Status',x=>x.status=='Pending'?'<span class="bdg" style="background:#b7791f">Pending</span>':`<span class="bdg rd2">Rejected</span> ${esc(x.reason||'')}`],
  ['Actions',x=>`<button class="btn gh sm" data-ppview="${x.id}">View</button>${isAdm()&&x.status=='Pending'?` <button class="btn sm" data-ppok="${x.id}">Approve</button> <button class="btn gh sm" data-ppno="${x.id}">Reject</button>`:''}${(x.by==me.u||isAdm())?`${x.status=='Pending'&&x.by==me.u?` <button class="btn gh sm" data-ppedit="${x.id}">Edit</button>`:''} <button class="btn gh sm" data-ppdel="${x.id}">Delete</button>`:''}`]],mineOnly?P.filter(x=>x.by==me.u):P)}</div>`}
+function openRep(){const rs=$('#main .repsrc');if(!rs)return;const t=(rs.querySelector('.sib')||{}).textContent||title(window.__view);pdfModal(rs.innerHTML,{title:t})}
+function confirmBox(msg,yes){$('#dbox').innerHTML=`<div class="pdfhd"><span>নিশ্চিত করুন</span><button data-close>×</button></div><div style="padding:18px"><p>${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gh" data-close>Cancel</button><button class="btn rd" id="cfy">হ্যাঁ</button></div></div>`;$('#dlg').classList.add('on','pdfmode');$('#cfy').onclick=()=>{$('#dlg').classList.remove('on','pdfmode');yes()};return true}
+const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function pdfify(){const els=[...document.querySelectorAll('#dbox .pdf')];if(!els.length)return;const pos=els[0].classList.contains('pos'),lbl=els.length>1;
+ const inner=lbl?`<div style="display:flex;flex-wrap:wrap;gap:8px;padding:6px">${els.map(e=>e.outerHTML).join('')}</div>`:els[0].outerHTML;const title=(els[0].querySelector('.sib')||{}).textContent||(pos?'POS':'Document');pdfModal(inner,{pos,title})}
+function pdfModal(inner,o={}){const name=(o.title||'document').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'.pdf';
+ $('#dbox').innerHTML=`<div class="pdfhd"><span>${esc(o.title||'')}</span><button data-close aria-label="Close">×</button></div><div class="pdfbody" id="pdfbody"><div class="pdfwait"><i class="fa fa-spinner fa-spin"></i> PDF তৈরি হচ্ছে…</div></div>`;$('#dlg').classList.add('on','pdfmode');
+ const host=document.createElement('div');host.className='pdfhost';host.style.width=o.pos?'302px':'760px';host.innerHTML=inner;document.body.appendChild(host);
+ const fallback=()=>{host.remove();$('#pdfbody').innerHTML=`<div class="pdftools"><button class="btn" id="pprint"><i class="fa fa-print"></i> Print</button></div><div class="pdfprev">${inner}</div>`;$('#pprint').onclick=()=>{try{window.print()}catch(e){}}};
+ if(!window.html2pdf){fallback();return}
+ const opt={margin:o.pos?[2,2,2,2]:[8,8,10,8],filename:name,image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:o.pos?[80,Math.max(100,Math.ceil(host.scrollHeight*80/302)+6)]:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.kv']}};
+ const w=html2pdf().set(opt).from(host.firstElementChild);
+ if(IS_MOBILE){w.outputPdf('blob').then(bl=>{host.remove();const u=URL.createObjectURL(bl);$('#pdfbody').innerHTML=`<div class="pdftools"><a class="btn" href="${u}" download="${esc(name)}"><i class="fa fa-download"></i> PDF ডাউনলোড</a> <a class="btn gh" href="${u}" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> খুলুন / প্রিন্ট</a></div><div class="pdfprev">${inner}</div>`}).catch(fallback)}
+ else w.outputPdf('bloburl').then(u=>{host.remove();$('#pdfbody').innerHTML=`<iframe src="${u}" title="PDF"></iframe>`}).catch(fallback)}
 function buildPO(id){return{id,challan:draft.challan||pad('',id||nid(D.purchases),5),date:draft.date,supplierId:+draft.supplierId,lines:draft.lines.map(l=>({...l,imeis:[...l.imeis]})),flatPer:+draft.flatPer||0,flatDis:+draft.flatDis||0,adj:+draft.adj||0,pay:+draft.pay||0,remarks:draft.remarks,by:me.u}}
 function pRecalcFlat(){if(draft&&draft.flatPer)draft.flatDis=+(pGross(draft)*draft.flatPer/100).toFixed(2)}
 function recalcFlat(){if(draft&&draft.flatPer)draft.flatDis=+(sGross(draft)*draft.flatPer/100).toFixed(2)}
@@ -969,14 +1053,14 @@ function showInv(id,noImei,pre){const s=pre||D.sales.find(x=>x.id==id),c=by('cus
  <table class="tot2"><tr><td>Discount (%):</td><td>${n2(s.flatPer||0)}</td></tr><tr><td>Discount Amt. :</td><td>${Math.round((+s.flatDis||0)+(+s.adj||0))}</td></tr><tr><td>Net Total :</td><td>${n2(sNet(s))}</td></tr><tr><td>Paid Amt :</td><td>${n2(s.pay)}</td></tr><tr><td>Curr. Due :</td><td>${n2(cur)}</td></tr></table>
  <p><b>Remarks:</b> ${esc(s.remarks||'')}</p>
  <table class="grid" style="width:auto"><thead><tr><th>Company Name</th><th>Total</th></tr></thead><tbody>${Object.entries(cos).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${n2(v)}</td></tr>`).join('')}</tbody></table></div>
- <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on')}
+ <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
 
 function showChallan(id){const s=D.sales.find(x=>x.id==id),c=by('customers',s.customerId);const G={};s.lines.forEach(l=>{const it=imeiOf(l.imei)||{};const k=l.pid+'|'+it.colorId;(G[k]=G[k]||{pid:l.pid,c:it.colorId,im:[]}).im.push(l.imei)});const R=Object.values(G);
  $('#dbox').innerHTML=`<div class="pdf">${pdfHead()}<hr style="border:0;border-top:1px solid #000"><div style="text-align:center;margin:6px 0"><span class="sib">Delivery Challan</span></div>
  <table class="kv"><tr><td>Challan No</td><td>: ${esc(s.invoice)}</td><td>Date</td><td>: ${d8(s.date)}</td></tr><tr><td>Customer</td><td>: ${esc(c.name)} (${esc(c.code)})</td><td>SR</td><td>: ${esc(by('employees',s.srId).name)}</td></tr><tr><td>Mobile No</td><td>: ${esc(c.phone)}</td><td>Address</td><td>: ${esc(c.address)}</td></tr></table>
  <table class="grid"><thead><tr><th>SL</th><th>Product Name</th><th>Color</th><th>Barcode / IMEI</th><th>Qty</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(by('products',r.pid).name)}</td><td>${esc(r.c?by('colors',r.c).name:'No Color')}</td><td>${r.im.map(esc).join('<br>')}</td><td class="c">${r.im.length}</td></tr>`).join('')}<tr><td colspan="4" class="r"><b>Total :</b></td><td class="c"><b>${s.lines.length}</b></td></tr></tbody></table>
  <p>Remarks: ${esc(s.remarks||'')}</p><div style="display:flex;justify-content:space-between;margin-top:60px;font-size:11px"><span style="border-top:1px solid #000;padding-top:2px">Receiver's Signature</span><span style="border-top:1px solid #000;padding-top:2px">Delivered By</span><span style="border-top:1px solid #000;padding-top:2px">Authorized Signature</span></div></div>
- <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on')}
+ <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
 function showPOS(id){const s=D.sales.find(x=>x.id==id),c=by('customers',s.customerId),co=D.company;const prev=custDue(c.id)-(sNet(s)-s.pay);
  const G={};s.lines.forEach(l=>{const k=l.pid+'|'+l.rate;(G[k]=G[k]||{pid:l.pid,rate:+l.rate-(+l.disAmt||0)-(+l.ppOffer||0),q:0}).q+=(+l.qty||1)});const R=Object.values(G);
  $('#dbox').innerHTML=`<div class="pdf pos"><div style="display:flex;gap:6px;align-items:center;justify-content:center;text-align:center">${logoHTML(34)}<div><b style="font-size:15px">${esc(co.name)}</b><div><b>${esc(co.address)}</b></div></div></div>
@@ -986,7 +1070,7 @@ function showPOS(id){const s=D.sales.find(x=>x.id==id),c=by('customers',s.custom
  <tr><td></td><td class="c">${R.reduce((a,r)=>a+r.q,0)}</td><td></td><td class="r">${n2(sNet(s))}</td></tr></tbody></table>
  <table class="pt2"><tr><td class="c"><b>Due : ${n2(sNet(s)-s.pay)}</b></td><td><b>Deposit :</b></td><td class="r">${n2(s.pay)}</td></tr><tr><td class="c"><b>Total Due</b></td><td colspan="2" class="r"><b>${n2(prev+sNet(s)-s.pay)}</b></td></tr></table>
  <p class="c" style="font-size:10px;font-weight:700">After Sales Service will be provided by Customer Care.<br>Sold products will not be taken back after sale.</p></div>
- <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on')}
+ <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
 function showSaleMR(id,pos){const s=D.sales.find(x=>x.id==id),c=by('customers',s.customerId),co=D.company;const prev=custDue(c.id)-(sNet(s)-s.pay),tot=prev+sNet(s);
  if(pos){$('#dbox').innerHTML=`<div class="pdf pos"><div style="display:flex;gap:6px;align-items:center;justify-content:center;text-align:center">${logoHTML(34)}<div><b style="font-size:15px">${esc(co.name)}</b><div><b>${esc(co.address)}</b></div><div><b>Mobile : ${esc(co.mobile)}</b></div></div></div>
  <p class="c"><b>${new Date(s.date+'T00:00').toLocaleDateString('en-US')} 12:00:00 AM</b></p>
@@ -998,11 +1082,11 @@ function showSaleMR(id,pos){const s=D.sales.find(x=>x.id==id),c=by('customers',s
  <tr><td>Customer</td><td colspan="5">: ${esc(c.name)}${c.address?', '+esc(c.address):''}</td></tr><tr><td>Contact No.</td><td colspan="5">: ${esc(c.phone)}</td></tr><tr><td>Address</td><td colspan="5">: ${esc(c.address)}</td></tr>
  <tr><td>Rec. TK</td><td>: <span class="db">${n2(s.pay)}</span></td><td>Adjustment</td><td>: <span class="db">${n2(s.adj||0)}</span></td><td>Remaining Due</td><td>: <span class="db">${(tot-s.pay).toFixed(2)}</span></td></tr>
  <tr><td>In Word</td><td colspan="5">: In word , ${inWords(s.pay)} Taka Only.</td></tr></table></div><div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`}
- $('#dlg').classList.add('on')}
+ $('#dlg').classList.add('on');pdfify()}
 function bars(code){let x=0,o='';for(const ch of String(code)){const v=ch.charCodeAt(0);for(let b=0;b<7;b++){const w=((v>>b)&1)?2:1;if(b%2==0)o+=`<rect x="${x}" y="0" width="${w}" height="30"/>`;x+=w}}return `<svg viewBox="0 0 ${x} 30" style="width:150px;height:30px" preserveAspectRatio="none">${o}</svg>`}
 function showLabel(imeis){const co=D.company;$('#dbox').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${imeis.map(im=>{const it=imeiOf(im),p=by('products',it.pid);return `<div class="pdf" style="width:200px;padding:6px;text-align:center"><b style="font-size:12px">${esc(co.name)}</b><div style="font-size:9px">${esc(by('categories',p.categoryId).name)}, ${esc(p.name)}</div><svg class="bc" data-v="${esc(im)}" style="width:160px;height:34px"></svg><div><b>${esc(im)}</b></div></div>`}).join('')}</div>
  <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');
- document.querySelectorAll('svg.bc').forEach(el=>{try{JsBarcode(el,el.dataset.v,{format:'CODE128',height:34,displayValue:false,margin:0})}catch(e){el.outerHTML=bars(el.dataset.v)}})}
+ document.querySelectorAll('svg.bc').forEach(el=>{try{JsBarcode(el,el.dataset.v,{format:'CODE128',height:34,displayValue:false,margin:0})}catch(e){el.outerHTML=bars(el.dataset.v)}});pdfify()}
 function showPO(id,pre){const p=pre||D.purchases.find(x=>x.id==id),sp=by('suppliers',p.supplierId);const due=pre?supDue(sp.id)+pNet(p)-p.pay:supDue(sp.id);
  $('#dbox').innerHTML=`<div class="pdf">${pdfHead()}<div style="text-align:right;font-size:10px;margin-top:-40px">Date: ${d8(today())} ${new Date().toLocaleTimeString('en-GB')}</div><hr style="border:0;border-top:1px solid #000;margin-top:30px">
  <div style="text-align:center;margin:6px 0"><span class="sib">Purchase Order</span></div>
@@ -1012,18 +1096,20 @@ function showPO(id,pre){const p=pre||D.purchases.find(x=>x.id==id),sp=by('suppli
  <tr><td colspan="8" class="r"><b>Total:</b></td><td class="r"><b>${p.lines.reduce((a,l)=>a+l.imeis.length,0)}</b></td><td class="r"><b>${n2(pGross(p)-pLineDis(p))}</b></td></tr>
  ${[['Net Dis.',+p.flatDis||0],['Adjustment',+p.adj||0],['Net Total',pNet(p)],['Paid Amt.',p.pay],['Current Due',due]].map(r=>`<tr><td colspan="8" style="border-style:dashed"></td><td class="r" style="border-style:dashed"><b>${r[0]} :</b></td><td class="r"><b>${n2(r[1])}</b></td></tr>`).join('')}</tbody></table>
  <p><b>Remarks:</b> ${esc(p.remarks||'')}</p><div style="display:flex;justify-content:space-between;font-size:10px;margin-top:30px"><span>Printed By ${esc(me.u)} on ${new Date().toLocaleString('en-GB')}<br>Created By: ${esc(p.by||'mdsamsung')}</span><span>1 of 1</span></div></div>
- <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on')}
-$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')$('#dlg').classList.remove('on')});
+ <div style="margin-top:14px;text-align:right"><button class="btn" data-close>Close</button></div>`;$('#dlg').classList.add('on');pdfify()}
+$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')$('#dlg').classList.remove('on','pdfmode')});
 $('#lo').onclick=()=>{const fin=()=>forceLogout('');if(!ONLINE){fin();return}saveNow().finally(()=>API('/logout',{}).catch(()=>{}).finally(fin))};
 window.addEventListener('beforeunload',e=>{if(me&&me.cid&&concernOf(me.cid)&&concernOf(me.cid).data){const x=diffOf(me.cid,D);if(x.up.length||x.del.length||Object.keys(x.kv).length){saveNow();e.preventDefault();e.returnValue=''}}});
 (async()=>{const show=id=>{$('#splash').style.display='none';if(id)$(id).style.display=''};
  try{if(TOKEN){try{await boot();$('#splash').style.display='none';return}catch(e){if(e.status||e.message=='auth'){TOKEN=null;try{localStorage.removeItem('ims_token')}catch(x){}}else throw e}}
   const st=await API('/status');show(st.setup?'#setup':'#login')}
  catch(e){show('#login');$('#le').textContent='সার্ভারে পৌঁছানো যাচ্ছে না, ইন্টারনেট দেখে আবার চেষ্টা করুন'}})();
-$('#mb').onclick=()=>$('#side').classList.toggle('open');
+$('#mb').onclick=()=>{if(innerWidth>900)document.body.classList.toggle('mini');else $('#side').classList.toggle('open')};
+$('#ubtn').onclick=e=>{e.stopPropagation();$('#udrop').classList.toggle('on')};document.addEventListener('click',()=>{const u=$('#udrop');if(u)u.classList.remove('on')});
 addEventListener('hashchange',go);
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </body>
 </html>
