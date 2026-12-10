@@ -115,7 +115,8 @@ async function handle(req, env, url) {
 
   if (p === '/boot') {
     const concerns = (await env.DB.prepare('SELECT id,name FROM concerns ORDER BY id').all()).results.filter(c => canConcern(me, c.id));
-    const out = { me: publicUser(me), concerns, perms: await getSetting(env, 'perms', null), mother: await getSetting(env, 'mother', 'Mohammadia Digital'), ts: now() };
+    const allConcerns = (await env.DB.prepare('SELECT id,name FROM concerns ORDER BY id').all()).results;
+    const out = { me: publicUser(me), concerns, allConcerns, perms: await getSetting(env, 'perms', null), mother: await getSetting(env, 'mother', 'Mohammadia Digital'), ts: now() };
     if (isSuper(me)) out.users = (await env.DB.prepare('SELECT * FROM users ORDER BY id').all()).results.map(publicUser);
     else {
       // non-super users need the user list of their own concern only for names; no passwords ever leave the server
