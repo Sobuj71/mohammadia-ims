@@ -198,6 +198,70 @@ async function handle(req, env, url) {
     return json({ ok: true });
   }
 
+  // Transfer: put the phones of a saved transfer into the receiving concern's stock.
+  // The sending concern's transfer record (already synced) is the source of truth; the request only names it.
+  if (p === '/transfer-in' && method === 'POST') {
+    if (me.role === 'SR') return err('SR Transfer করতে পারে না', 403);
+    const from = +body.from, trfId = String(+body.id || '');
+    if (!canConcern(me, from)) return err('এই Concern-এ আপনার অনুমতি নেই', 403);
+    const one = async (cid, coll, rid) => { const r = await env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(cid, coll, String(rid)).first(); return r ? JSON.parse(r.data) : null; };
+    const tr = await one(from, 'transfers', trfId);
+    if (!tr) return err('Transfer টা এখনো সার্ভারে সেভ হয়নি, একটু পরে আবার চেষ্টা করুন', 409);
+    const fromC = await env.DB.prepare('SELECT id,name FROM concerns WHERE id=?').bind(from).first();
+    const toC = tr.toCid ? await env.DB.prepare('SELECT id,name FROM concerns WHERE id=?').bind(+tr.toCid).first()
+      : await env.DB.prepare('SELECT id,name FROM concerns WHERE name=? ORDER BY id LIMIT 1').bind(String(tr.to || '')).first();
+    if (!fromC || !toC || toC.id === from) return err('To Concern পাওয়া যায়নি');
+    const to = toC.id;
+    const imeis = [...new Set((tr.imeis || (tr.items || []).map(x => x.imei)).map(x => String(x).trim()).filter(Boolean))];
+    if (!imeis.length) return err('Transfer-এ কোনো IMEI নেই');
+    const colls = ['products', 'companies', 'categories', 'colors', 'godowns', 'transfersin'];
+    const readAll = (cid, cs) => env.DB.batch(cs.map(c => env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=?').bind(cid, c)));
+    const [A, B, AI, BI] = await Promise.all([
+      readAll(from, ['products', 'companies', 'categories', 'colors']), readAll(to, colls),
+      env.DB.batch(imeis.map(i => env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(from, 'imeis', i))),
+      env.DB.batch(imeis.map(i => env.DB.prepare('SELECT data FROM records WHERE cid=? AND coll=? AND rid=?').bind(to, 'imeis', i)))]);
+    const rows = r => r.results.map(x => JSON.parse(x.data));
+    const [aProd, aCo, aCat, aCol] = A.map(rows), [bProd, bCo, bCat, bCol, bGod, bIn] = B.map(rows);
+    if (bIn.some(x => +x.fromCid === from && String(x.trfId) === trfId)) return json({ ok: true, already: true, to });
+    const norm = v => String(v || '').trim().toLowerCase();
+    const nextId = arr => arr.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1;
+    const ts = now(), stmts = [], put = (coll, rid, data) => {
+      stmts.push(env.DB.prepare('INSERT INTO records(cid,coll,rid,data,updated) VALUES(?,?,?,?,?) ON CONFLICT(cid,coll,rid) DO UPDATE SET data=excluded.data,updated=excluded.updated').bind(to, coll, String(rid), JSON.stringify(data), ts));
+      stmts.push(env.DB.prepare('DELETE FROM tombstones WHERE cid=? AND coll=? AND rid=?').bind(to, coll, String(rid)));
+    };
+    // find a row by name in the receiving concern, or add it there
+    const match = (arr, coll, src, make) => {
+      if (!src || !src.name) return null;
+      let x = arr.find(y => norm(y.name) === norm(src.name));
+      if (!x) { x = make(nextId(arr)); arr.push(x); put(coll, x.id, x); }
+      return x;
+    };
+    const godownId = (bGod[0] || {}).id || 1, items = [], bad = [];
+    for (let k = 0; k < imeis.length; k++) {
+      const a = AI[k].results[0] && JSON.parse(AI[k].results[0].data), b = BI[k].results[0] && JSON.parse(BI[k].results[0].data);
+      if (!a || a.st !== 'transfer') { bad.push(imeis[k] + ' (পাঠানো Concern-এ Transfer হিসেবে নেই)'); continue; }
+      if (b && !b.soId && !b.st) { bad.push(imeis[k] + ' (' + toC.name + '-এর স্টকে আগেই আছে)'); continue; }
+      const ap = aProd.find(x => x.id == a.pid) || { name: 'Unknown' };
+      const pad = (pre, n, w) => pre + String(n).padStart(w, '0');
+      const co = match(bCo, 'companies', aCo.find(x => x.id == ap.companyId), id => ({ id, code: pad('C', id, 3), name: aCo.find(x => x.id == ap.companyId).name }));
+      const ca = match(bCat, 'categories', aCat.find(x => x.id == ap.categoryId), id => ({ id, code: pad('CT', id, 2), name: aCat.find(x => x.id == ap.categoryId).name }));
+      const bp = match(bProd, 'products', ap, id => {
+        const { id: _i, companyId: _c, categoryId: _g, ...rest } = ap;
+        return { ...rest, id, code: bProd.some(y => y.code === ap.code) ? (ap.code || '') + '-T' : ap.code, companyId: co ? co.id : 0, categoryId: ca ? ca.id : 0 };
+      });
+      const cl = match(bCol, 'colors', aCol.find(x => x.id == a.colorId), id => ({ id, code: pad('CL', id, 2), name: aCol.find(x => x.id == a.colorId).name }));
+      const row = { imei: imeis[k], pid: bp.id, colorId: cl ? cl.id : a.colorId, godownId, dp: +a.dp || 0, poId: 0, soId: 0, trfIn: { from: fromC.name, no: tr.no, date: tr.date } };
+      put('imeis', row.imei, row);
+      items.push({ imei: row.imei, pid: bp.id, prate: row.dp });
+    }
+    if (bad.length) return err('এই IMEI গুলো ' + toC.name + '-এ যোগ করা যায়নি: ' + bad.join(', '), 409, { bad });
+    const rec = { id: nextId(bIn), no: tr.no, date: tr.date, fromCid: from, from: fromC.name, trfId: +trfId, items, imeis: items.map(x => x.imei), total: items.reduce((s, x) => s + x.prate, 0), remarks: tr.remarks || '', by: me.u };
+    put('transfersin', rec.id, rec);
+    await env.DB.batch(stmts); // one batch = one transaction: all phones arrive or none
+    await audit(env, me, to, 'transfer-in', fromC.name + ' #' + tr.no + ': ' + items.length + ' IMEI');
+    return json({ ok: true, to, count: items.length });
+  }
+
   // ---------- Super Admin only ----------
   if (!isSuper(me)) return err('শুধু Super Admin পারবে', 403);
 
